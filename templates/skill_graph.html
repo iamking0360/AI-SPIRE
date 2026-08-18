@@ -1,0 +1,552 @@
+{% extends "base.html" %}
+{% block title %}Module 5 – Professional Skill Mesh & Graph{% endblock %}
+
+{% block head %}
+<!-- Vis.js Network for Enterprise Interactive Graph Physics -->
+<script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+
+<style>
+.graph-container-wrap {
+  position: relative;
+  width: 100%;
+  height: 620px;
+  background: radial-gradient(circle at center, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  box-shadow: var(--sh-md);
+  margin-bottom: 1.5rem;
+}
+
+#network-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.graph-toolbar {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.graph-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  padding: 6px 12px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  box-shadow: var(--sh-sm);
+  pointer-events: auto;
+}
+
+.graph-search-input {
+  border: none !important;
+  background: transparent !important;
+  padding: 4px 8px !important;
+  font-size: 0.85rem !important;
+  width: 150px;
+  box-shadow: none !important;
+}
+.graph-search-input:focus {
+  width: 200px;
+}
+
+.graph-filter-select {
+  border: none !important;
+  background: transparent !important;
+  padding: 4px 6px !important;
+  font-size: 0.85rem !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  color: var(--txt);
+  font-weight: 600;
+}
+
+.graph-btn-tool {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+  box-shadow: var(--sh-sm);
+  pointer-events: auto;
+}
+.graph-btn-tool:hover {
+  background: var(--teal-xlt);
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+/* Floating Inspector Card */
+.node-inspector-card {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  width: 320px;
+  max-width: calc(100% - 32px);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  box-shadow: var(--sh-xl);
+  z-index: 20;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: none;
+}
+
+.node-inspector-card.active {
+  display: block;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  margin-bottom: 1.5rem;
+}
+
+.legend-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.legend-tag:hover {
+  transform: scale(1.04);
+}
+.legend-tag.active {
+  box-shadow: 0 0 0 2px var(--teal);
+}
+
+.badge-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="module-header">
+  <div class="module-num" style="background: linear-gradient(135deg, #0d9488, #0284c7);">5</div>
+  <div>
+    <div class="hero-tag" style="margin-bottom: 0.4rem; padding: 2px 10px; font-size: 0.72rem;">✨ Enterprise Interactive Topology</div>
+    <h2 style="margin-bottom:.2rem;">🕸 Professional Skill Graph &amp; Knowledge Mesh</h2>
+    <p class="lead" style="margin:0; font-size:.95rem;">
+      High-precision force-directed graph connecting your skills across languages, frameworks, cloud, AI, and systems architecture.
+    </p>
+  </div>
+</div>
+
+{% if not resume_data %}
+<div class="info-box info-box-amber" style="margin-bottom:1.5rem;">
+  <strong>💡 Tip:</strong> Complete the <a href="{{ url_for('resume') }}" class="auth-link">Resume Analyzer Module</a> to automatically map your learned skills and highlight missing career gaps on this graph!
+</div>
+{% endif %}
+
+<!-- Top Analytics Metrics -->
+<div class="grid-5" style="margin-bottom: 1.5rem;">
+  <div class="stat-tile">
+    <span class="stat-label">Mesh Centrality</span>
+    <span class="stat-value" style="color:var(--teal);">{{ result.graph_score }}<span style="font-size:.9rem; font-weight:600; color:var(--txt3);">/100</span></span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-label">Mastered Skills</span>
+    <span class="stat-value" style="color:var(--green);">{{ result.known_count }} <span style="font-size:.85rem; color:var(--txt3);">/ {{ result.total_skills_count }}</span></span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-label">Career Target Fit</span>
+    <span class="stat-value" style="color:var(--blue);">{{ result.career_coverage_pct }}%</span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-label">Critical Gaps</span>
+    <span class="stat-value" style="color:var(--red);">{{ result.gap_count }}</span>
+  </div>
+  <div class="stat-tile">
+    <span class="stat-label">Active Mesh Edges</span>
+    <span class="stat-value" style="color:#7c3aed;">{{ result.edges|length }}</span>
+  </div>
+</div>
+
+<!-- Interactive Legend Bar -->
+<div class="legend-bar">
+  <span style="font-size: 0.8rem; font-weight: 700; color: var(--txt3); margin-right: 4px; display: flex; align-items: center;">STATUS:</span>
+  <span class="legend-tag" onclick="filterByStatus('all')" id="tag-all"><span class="badge-dot" style="background:#0284c7;"></span> All Skills ({{ result.total_skills_count }})</span>
+  <span class="legend-tag" onclick="filterByStatus('Mastered')" id="tag-mastered"><span class="badge-dot" style="background:#16a34a;"></span> Mastered / Learned ({{ result.known_count }})</span>
+  <span class="legend-tag" onclick="filterByStatus('Priority Gap')" id="tag-gap"><span class="badge-dot" style="background:#dc2626;"></span> Target Career Gaps ({{ result.gap_count }})</span>
+
+  <span style="font-size: 0.8rem; font-weight: 700; color: var(--txt3); margin-left: 12px; margin-right: 4px; display: flex; align-items: center;">CATEGORIES:</span>
+  <span class="legend-tag" onclick="filterByCategory('AI / ML')">🤖 AI / ML</span>
+  <span class="legend-tag" onclick="filterByCategory('Languages')">🌐 Languages</span>
+  <span class="legend-tag" onclick="filterByCategory('Frontend')">🎨 Frontend</span>
+  <span class="legend-tag" onclick="filterByCategory('Backend')">⚙️ Backend</span>
+  <span class="legend-tag" onclick="filterByCategory('DevOps')">🐳 DevOps</span>
+  <span class="legend-tag" onclick="filterByCategory('Cloud')">☁️ Cloud</span>
+  <span class="legend-tag" onclick="filterByCategory('Security')">🛡️ Security</span>
+  <span class="legend-tag" onclick="filterByCategory('Soft Skills')">💬 Soft Skills</span>
+</div>
+
+<!-- Professional Graph Canvas Container -->
+<div class="graph-container-wrap">
+  <!-- Toolbar on top of graph -->
+  <div class="graph-toolbar">
+    <div class="graph-toolbar-group">
+      <span>🔍</span>
+      <input type="text" id="skillSearch" class="graph-search-input" placeholder="Search skill..." oninput="onSearchSkill(this.value)">
+    </div>
+
+    <div class="graph-toolbar-group">
+      <span>🏷️</span>
+      <select id="categorySelect" class="graph-filter-select" onchange="filterByCategory(this.value)">
+        <option value="all">All Categories</option>
+        <option value="Languages">Languages</option>
+        <option value="Frontend">Frontend</option>
+        <option value="Backend">Backend</option>
+        <option value="AI / ML">AI / ML</option>
+        <option value="Data & DB">Data & DB</option>
+        <option value="DevOps">DevOps</option>
+        <option value="Cloud">Cloud</option>
+        <option value="Systems">Systems</option>
+        <option value="Security">Security</option>
+        <option value="Design">Design</option>
+        <option value="Soft Skills">Soft Skills</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="graph-btn-tool" onclick="togglePhysics()" id="physicsBtn">
+        <span id="physicsIcon">⚡</span> <span id="physicsText">Pause Physics</span>
+      </button>
+      <button class="graph-btn-tool" onclick="resetZoom()">
+        <span>🎯</span> Center View
+      </button>
+      <button class="graph-btn-tool" onclick="exportGraphImage()">
+        <span>📸</span> Export Image
+      </button>
+    </div>
+  </div>
+
+  <!-- Vis Network Mount Point -->
+  <div id="network-canvas"></div>
+
+  <!-- Floating Node Detail Inspector Drawer -->
+  <div class="node-inspector-card" id="nodeInspector">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span id="insp-icon" style="font-size: 1.5rem;">💡</span>
+        <div>
+          <h4 id="insp-title" style="margin: 0; font-size: 1.1rem; color: var(--txt); font-weight: 800;">Python</h4>
+          <span id="insp-category" class="pill pill-teal" style="padding: 2px 8px; font-size: 0.72rem; margin-top: 2px;">Languages</span>
+        </div>
+      </div>
+      <button onclick="closeInspector()" style="background:none; border:none; font-size:1.2rem; cursor:pointer; color:var(--txt3);">&times;</button>
+    </div>
+
+    <div style="margin-bottom: 10px;">
+      <span id="insp-status" class="pill pill-green" style="font-size: 0.75rem;">Mastered</span>
+      <span id="insp-level" class="pill pill-gray" style="font-size: 0.75rem;">Core Tier</span>
+    </div>
+
+    <p id="insp-desc" style="font-size: 0.84rem; color: var(--txt2); margin-bottom: 12px; line-height: 1.4;">
+      Description of this node.
+    </p>
+
+    <div style="border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.8rem;">
+      <div style="font-weight: 700; margin-bottom: 4px; color: var(--txt);">🔗 Connected Pathways:</div>
+      <div id="insp-prereqs" style="margin-bottom: 6px; color: var(--txt2);">Prerequisites: <span id="insp-prereq-list">None</span></div>
+      <div id="insp-unlocks" style="color: var(--txt2);">Unlocks Next: <span id="insp-unlock-list">None</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom ML & Details Card -->
+<div class="grid-2">
+  <div class="card card-sm">
+    <div class="section-heading">
+      <div class="section-icon icon-teal">🤖</div>
+      <h3>ML Graph Centrality Model Comparison</h3>
+    </div>
+    <p class="txt-sm" style="margin-bottom: 0.75rem;">Trained on <code>data/skillgraph_database.csv</code> across 5 algorithms:</p>
+    <table class="tbl">
+      <thead><tr><th>Model</th><th>Evaluation Metric</th><th>Score</th></tr></thead>
+      <tbody>
+      {% for name,(metric,score) in result.model_results.items() %}
+        <tr {% if loop.last %}class="best-row"{% endif %}>
+          <td>{{ name }}</td><td>{{ metric }}</td><td>{{ score }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card card-sm">
+    <div class="section-heading">
+      <div class="section-icon icon-blue">🎯</div>
+      <h3>Career Readiness Alignment ({{ result.best_career }})</h3>
+    </div>
+    <p class="txt-sm" style="margin-bottom: 1rem;">
+      Your graph indicates a <strong>{{ result.career_coverage_pct }}%</strong> mastery match for <strong>{{ result.best_career }}</strong>.
+    </p>
+
+    <div style="margin-bottom: 1rem;">
+      <div style="display:flex; justify-content:space-between; font-size:.85rem; font-weight:700; margin-bottom:.3rem;">
+        <span>Target Skill Coverage</span>
+        <span style="color:var(--teal);">{{ result.career_coverage_pct }}%</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar bar-teal" style="width: {{ result.career_coverage_pct }}%;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap: 10px; margin-top: 1.5rem;">
+      <a href="{{ url_for('roadmap') }}" class="btn btn-secondary" style="flex: 1; justify-content:center;">View Missing Roadmap</a>
+      <a href="{{ url_for('summary') }}" class="btn btn-primary" style="flex: 1; justify-content:center;">Download Full PDF Report 📊</a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// --- Professional Vis.js Network Engine Setup ---
+const rawNodes = {{ result.nodes | tojson }};
+const rawEdges = {{ result.edges | tojson }};
+
+const nodesDataSet = new vis.DataSet(rawNodes);
+const edgesDataSet = new vis.DataSet(rawEdges);
+
+const container = document.getElementById('network-canvas');
+const data = { nodes: nodesDataSet, edges: edgesDataSet };
+
+let physicsEnabled = true;
+
+const options = {
+  nodes: {
+    shape: 'box',
+    borderWidth: 2,
+    shadow: {
+      enabled: true,
+      color: 'rgba(0,0,0,0.06)',
+      size: 8,
+      x: 2,
+      y: 3
+    },
+    margin: { top: 10, right: 14, bottom: 10, left: 14 },
+    shapeProperties: {
+      borderRadius: 10
+    }
+  },
+  edges: {
+    arrows: {
+      to: { enabled: true, scaleFactor: 0.8 }
+    },
+    smooth: {
+      type: 'cubicBezier',
+      forceDirection: 'none',
+      roundness: 0.35
+    },
+    selectionWidth: 3
+  },
+  physics: {
+    enabled: true,
+    solver: 'forceAtlas2Based',
+    forceAtlas2Based: {
+      gravitationalConstant: -70,
+      centralGravity: 0.015,
+      springLength: 120,
+      springConstant: 0.08,
+      damping: 0.4
+    },
+    stabilization: {
+      iterations: 150,
+      updateInterval: 25
+    }
+  },
+  interaction: {
+    hover: true,
+    tooltipDelay: 100,
+    hideEdgesOnDrag: false,
+    zoomView: true,
+    navigationButtons: false,
+    keyboard: true
+  }
+};
+
+const network = new vis.Network(container, data, options);
+
+// Node click listener -> open inspector
+network.on('click', function(params) {
+  if (params.nodes.length > 0) {
+    const nodeId = params.nodes[0];
+    const nodeObj = rawNodes.find(n => n.id === nodeId);
+    if (nodeObj) {
+      showInspector(nodeObj);
+    }
+  } else {
+    closeInspector();
+  }
+});
+
+// Inspector UI logic
+function showInspector(node) {
+  const card = document.getElementById('nodeInspector');
+  document.getElementById('insp-icon').textContent = node.icon || '💡';
+  document.getElementById('insp-title').textContent = node.id;
+  document.getElementById('insp-category').textContent = node.category || 'General';
+  document.getElementById('insp-level').textContent = (node.level || 'Core') + ' Level';
+  document.getElementById('insp-desc').textContent = node.description || 'Core technology skill node.';
+
+  const statusEl = document.getElementById('insp-status');
+  statusEl.textContent = node.status;
+  if (node.status === 'Mastered') {
+    statusEl.className = 'pill pill-green';
+  } else if (node.status === 'Priority Gap') {
+    statusEl.className = 'pill pill-red';
+  } else {
+    statusEl.className = 'pill pill-blue';
+  }
+
+  // Prerequisites
+  const prereqEl = document.getElementById('insp-prereq-list');
+  if (node.prerequisites && node.prerequisites.length > 0) {
+    prereqEl.innerHTML = node.prerequisites.map(p =>
+      `<a href="javascript:focusNode('${p}')" style="color:var(--teal); font-weight:700; text-decoration:underline; margin-right:4px;">${p}</a>`
+    ).join(', ');
+  } else {
+    prereqEl.textContent = 'None (Foundational)';
+  }
+
+  // Unlocks
+  const unlockEl = document.getElementById('insp-unlock-list');
+  if (node.unlocks && node.unlocks.length > 0) {
+    unlockEl.innerHTML = node.unlocks.map(u =>
+      `<a href="javascript:focusNode('${u}')" style="color:var(--blue); font-weight:700; text-decoration:underline; margin-right:4px;">${u}</a>`
+    ).join(', ');
+  } else {
+    unlockEl.textContent = 'Specialized End-Node';
+  }
+
+  card.classList.add('active');
+}
+
+function closeInspector() {
+  document.getElementById('nodeInspector').classList.remove('active');
+}
+
+function focusNode(nodeId) {
+  const nodeObj = rawNodes.find(n => n.id === nodeId);
+  if (nodeObj) {
+    network.focus(nodeId, {
+      scale: 1.3,
+      animation: { duration: 600, easingFunction: 'easeInOutQuad' }
+    });
+    network.selectNodes([nodeId]);
+    showInspector(nodeObj);
+  }
+}
+
+// Search Handler
+function onSearchSkill(query) {
+  if (!query) return;
+  const q = query.toLowerCase().trim();
+  const match = rawNodes.find(n => n.id.toLowerCase().includes(q) || (n.category && n.category.toLowerCase().includes(q)));
+  if (match) {
+    focusNode(match.id);
+  }
+}
+
+// Category Filter Handler
+function filterByCategory(cat) {
+  document.getElementById('categorySelect').value = cat;
+  if (cat === 'all') {
+    nodesDataSet.clear();
+    nodesDataSet.add(rawNodes);
+  } else {
+    const filtered = rawNodes.filter(n => n.category === cat);
+    nodesDataSet.clear();
+    nodesDataSet.add(filtered);
+  }
+  resetZoom();
+}
+
+// Status Filter Handler
+function filterByStatus(status) {
+  if (status === 'all') {
+    nodesDataSet.clear();
+    nodesDataSet.add(rawNodes);
+  } else {
+    const filtered = rawNodes.filter(n => n.status === status);
+    nodesDataSet.clear();
+    nodesDataSet.add(filtered);
+  }
+  resetZoom();
+}
+
+// Toggle Physics
+function togglePhysics() {
+  physicsEnabled = !physicsEnabled;
+  network.setOptions({ physics: { enabled: physicsEnabled } });
+  document.getElementById('physicsIcon').textContent = physicsEnabled ? '⚡' : '⏸️';
+  document.getElementById('physicsText').textContent = physicsEnabled ? 'Pause Physics' : 'Resume Physics';
+}
+
+// Center / Reset View
+function resetZoom() {
+  network.fit({
+    animation: { duration: 600, easingFunction: 'easeInOutQuad' }
+  });
+}
+
+// Export Image Screenshot
+function exportGraphImage() {
+  const canvas = container.querySelector('canvas');
+  if (canvas) {
+    const imgURL = canvas.toDataURL('image/png');
+    const dlLink = document.createElement('a');
+    dlLink.download = 'AIspire_Skill_Graph.png';
+    dlLink.href = imgURL;
+    document.body.appendChild(dlLink);
+    dlLink.click();
+    document.body.removeChild(dlLink);
+  }
+}
+</script>
+{% endblock %}

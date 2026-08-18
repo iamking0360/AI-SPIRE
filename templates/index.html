@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="hero-tag">✨ AI-Powered Career Guidance Platform</div>
+  <h1>Architect Your Tech Career<br>with <span>Connected Intelligence</span></h1>
+  <p class="lead">
+    AIspire uses 5 advanced ML modules to assess your skills, match the right career,
+    analyze your resume, generate a learning roadmap, and visualize your skill graph — all in one place.
+  </p>
+  {% if current_user.is_authenticated %}
+  <div class="hero-btns">
+    <a href="{{ url_for('assessment') }}"  class="btn btn-primary  btn-lg">Start Assessment 🚀</a>
+    <a href="{{ url_for('summary') }}"     class="btn btn-secondary btn-lg">View Summary 📊</a>
+  </div>
+  {% else %}
+  <div class="hero-btns">
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started Free 🚀</a>
+    <a href="{{ url_for('login') }}"    class="btn btn-secondary btn-lg">Login</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="features">
+  <a href="{{ url_for('assessment') if current_user.is_authenticated else url_for('register') }}" style="text-decoration:none;">
+    <div class="feat-card">
+      <div class="feat-icon">📋</div>
+      <h3>Module 1 — Assessment</h3>
+      <p>Evaluate your marks, aptitude, coding skills, communication and problem-solving to get a comprehensive grade.</p>
+    </div>
+  </a>
+  <a href="{{ url_for('career_match') if current_user.is_authenticated else url_for('register') }}" style="text-decoration:none;">
+    <div class="feat-card">
+      <div class="feat-icon">🎯</div>
+      <h3>Module 2 — Career Match</h3>
+      <p>ML predicts the best career fit for you and ranks all options with differentiated match scores.</p>
+    </div>
+  </a>
+  <a href="{{ url_for('resume') if current_user.is_authenticated else url_for('register') }}" style="text-decoration:none;">
+    <div class="feat-card">
+      <div class="feat-icon">📄</div>
+      <h3>Module 3 — Resume Analyzer</h3>
+      <p>Select your known skills; the module shows you exactly what you've learned and what gaps remain for your career.</p>
+    </div>
+  </a>
+  <a href="{{ url_for('roadmap') if current_user.is_authenticated else url_for('register') }}" style="text-decoration:none;">
+    <div class="feat-card">
+      <div class="feat-icon">🗺</div>
+      <h3>Module 4 — Learning Roadmap</h3>
+      <p>Get a personalized, phase-based learning roadmap generated from your resume gaps and career goal.</p>
+    </div>
+  </a>
+  <a href="{{ url_for('skill_graph') if current_user.is_authenticated else url_for('register') }}" style="text-decoration:none;">
+    <div class="feat-card">
+      <div class="feat-icon">🕸</div>
+      <h3>Module 5 — Skill Graph</h3>
+      <p>Visual interactive skill graph showing all your skills, connections, and mastery level across modules.</p>
+    </div>
+  </a>
+  <a href="{{ url_for('summary') if current_user.is_authenticated else url_for('register') }}" style="text-decoration:none;">
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3>All Modules → PDF Report</h3>
+      <p>Download a complete summarized PDF report of all 5 modules in one beautifully formatted document.</p>
+    </div>
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Module 4 – Learning Roadmap{% endblock %}
+{% block content %}
+
+<div class="module-header">
+  <div class="module-num" style="background:var(--amber);">4</div>
+  <div>
+    <h2 style="margin-bottom:.2rem;">🗺 Personalized Learning Roadmap</h2>
+    <p class="lead" style="margin:0; font-size:.95rem;">
+      Generated from your resume gaps and career goal. Your roadmap is split into Beginner, Intermediate, and Advanced phases.
+    </p>
+  </div>
+</div>
+
+{% if not resume_data or not career_data %}
+<div class="info-box info-box-amber" style="margin-bottom:1.5rem;">
+  <strong>Complete Modules 2 & 3 first!</strong>
+  <a href="{{ url_for('career_match') }}" class="auth-link" style="margin-left:.5rem;">Career Match →</a>
+  <a href="{{ url_for('resume') }}"       class="auth-link" style="margin-left:.5rem;">Resume →</a>
+</div>
+{% endif %}
+
+{% if result %}
+<div style="margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+  <span class="pill pill-amber">🎯 {{ result.best_career }}</span>
+  <span class="pill pill-teal">📊 Roadmap Level: {{ result.roadmap_level }}/5</span>
+  <span class="pill pill-blue">📅 {{ result.months_free }} months available</span>
+</div>
+
+<!-- Time form -->
+<form method="POST" style="margin-bottom:1.5rem; display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+  <label style="font-weight:600; color:var(--txt2);">Adjust available months:</label>
+  <input type="number" name="months_free" value="{{ result.months_free }}" min="1" max="24"
+         style="width:100px;">
+  <button type="submit" class="btn btn-secondary btn-sm">Recalculate</button>
+</form>
+
+<div class="grid-2">
+  <!-- Roadmap phases -->
+  <div>
+    {% set phase_colors = {'Beginner': ('dot-teal','var(--teal)'), 'Intermediate': ('dot-blue','var(--blue)'), 'Advanced': ('dot-amber','var(--amber)')} %}
+    {% for phase_name, steps in result.phases.items() %}
+    {% if steps %}
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="section-heading">
+        <div class="section-icon {% if phase_name=='Beginner' %}icon-teal{% elif phase_name=='Intermediate' %}icon-blue{% else %}icon-amber{% endif %}">
+          {% if phase_name=='Beginner' %}🌱{% elif phase_name=='Intermediate' %}⚡{% else %}🚀{% endif %}
+        </div>
+        <h3>{{ phase_name }} Phase</h3>
+      </div>
+      <div class="roadmap-track">
+        {% for step in steps %}
+        <div class="roadmap-step">
+          <div class="step-dot {{ phase_colors[phase_name][0] }}">{{ loop.index }}</div>
+          <div class="step-content">
+            <div class="step-phase" style="color:{{ phase_colors[phase_name][1] }};">
+              {{ phase_name }} · Step {{ loop.index }}
+            </div>
+            <div style="font-weight:600; font-size:.95rem;">{{ step }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- Priority skills & sidebar -->
+  <div>
+    {% if result.priority_skills %}
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="section-heading">
+        <div class="section-icon icon-amber">🔥</div>
+        <h3>Priority Skills to Learn First</h3>
+      </div>
+      <p class="txt-sm" style="margin-bottom:1rem;">These are the most critical missing skills from your resume:</p>
+      {% for skill in result.priority_skills %}
+      <div style="display:flex; align-items:center; gap:.75rem; margin-bottom:.75rem; padding:.75rem; background:var(--surface2); border-radius:var(--r-md);">
+        <div style="width:28px; height:28px; border-radius:50%; background:var(--amber); color:white; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.8rem; flex-shrink:0;">{{ loop.index }}</div>
+        <span style="font-weight:600;">{{ skill }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if result.model_results %}
+    <div class="card card-sm" style="margin-bottom:1.25rem;">
+      <h3 style="margin-bottom:.75rem;">🤖 ML Model Comparison</h3>
+      <table class="tbl">
+        <thead><tr><th>Model</th><th>Metric</th><th>Score</th></tr></thead>
+        <tbody>
+        {% for name,(metric,score) in result.model_results.items() %}
+          <tr {% if loop.last %}class="best-row"{% endif %}>
+            <td>{{ name }}</td><td>{{ metric }}</td><td>{{ score }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div class="card card-sm">
+      <div style="font-weight:700; margin-bottom:.75rem;">📅 Estimated Timeline</div>
+      <p class="txt-sm">
+        With <strong>{{ result.months_free }} months</strong> available,
+        completing <strong>{{ result.phases.values()|map('length')|sum }}</strong> roadmap steps at approximately
+        <strong>{{ (result.phases.values()|map('length')|sum / result.months_free)|round(1) }} steps/month</strong>
+        is achievable with consistent effort.
+      </p>
+    </div>
+
+    <div style="text-align:right; margin-top:1rem;">
+      <a href="{{ url_for('skill_graph') }}" class="btn btn-primary">Next: Skill Graph →</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Make enumerate available in Jinja (it's not; we use loop.index)
+</script>
+{% endblock %}

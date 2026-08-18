@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AIspire{% endblock %} – AI Career Guidance</title>
+  <meta name="description" content="AIspire: AI-powered student career guidance, skill assessment, and roadmap platform.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('home') }}" style="text-decoration:none;" class="brand"><span>AI</span>spire</a>
+    <div class="nav-links">
+      <a href="{{ url_for('home') }}" class="nav-item {% if request.endpoint=='home' %}active{% endif %}">Home</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('assessment') }}"  class="nav-item {% if request.endpoint=='assessment'  %}active{% endif %}">📋 Assessment</a>
+        <a href="{{ url_for('career_match') }}" class="nav-item {% if request.endpoint=='career_match'%}active{% endif %}">🎯 Career Match</a>
+        <a href="{{ url_for('resume') }}"       class="nav-item {% if request.endpoint=='resume'      %}active{% endif %}">📄 Resume</a>
+        <a href="{{ url_for('roadmap') }}"      class="nav-item {% if request.endpoint=='roadmap'     %}active{% endif %}">🗺 Roadmap</a>
+        <a href="{{ url_for('skill_graph') }}"  class="nav-item {% if request.endpoint=='skill_graph' %}active{% endif %}">🕸 Skill Graph</a>
+        <a href="{{ url_for('summary') }}"      class="nav-item {% if request.endpoint=='summary'     %}active{% endif %}">📊 Summary</a>
+        <span class="nav-badge">👤 {{ current_user.username }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}"    class="nav-item">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Get Started</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <div class="container" id="page-content">
+    {% with msgs = get_flashed_messages() %}
+      {% if msgs %}
+        {% for m in msgs %}
+          <div class="flash flash-error">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+
+  <footer>
+    &copy; 2026 AIspire &mdash; AI-Based Student Career Guidance &amp; Skill Development Platform
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

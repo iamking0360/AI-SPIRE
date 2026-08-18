@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Module 3 – Resume Analyzer{% endblock %}
+{% block content %}
+
+<div class="module-header">
+  <div class="module-num" style="background:var(--pink);">3</div>
+  <div>
+    <h2 style="margin-bottom:.2rem;">📄 Resume Skill Analyzer</h2>
+    <p class="lead" style="margin:0; font-size:.95rem;">
+      Select all the skills you know. The ML model evaluates your resume against your target career's requirements
+      and shows you exactly what you've learned and what gaps need to be filled.
+    </p>
+  </div>
+</div>
+
+{% if career_data %}
+<div class="info-box info-box-blue" style="margin-bottom:1.5rem;">
+  <strong>Career Linked:</strong> Your predicted best career is <strong>{{ career_data.best_career }}</strong>.
+  Skills will be matched against this role's requirements.
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <!-- Skill Selector -->
+  <div class="card">
+    <div class="section-heading">
+      <div class="section-icon icon-pink">✅</div>
+      <h3>Select Your Known Skills</h3>
+    </div>
+    <p class="txt-sm" style="margin-bottom:1rem;">Check every skill you are currently comfortable with:</p>
+    <form method="POST" id="resumeForm">
+      <div class="chip-grid">
+        {% for skill in all_skills %}
+        <label class="chip-select">
+          <input type="checkbox" name="skills" value="{{ skill }}"
+                 {% if result and skill in result.selected_skills %}checked{% endif %}>
+          <span class="chip chip-neutral">{{ skill }}</span>
+        </label>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:1.5rem;">
+        Analyze My Resume 📄
+      </button>
+    </form>
+  </div>
+
+  <!-- Results -->
+  {% if result %}
+  <div>
+    <!-- ATS Score -->
+    <div class="card" style="margin-bottom:1.25rem; display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
+      <div class="score-ring" style="border-color:var(--pink);">
+        <span style="color:var(--pink);">{{ result.ats_score|int }}%</span>
+      </div>
+      <div>
+        <div class="txt-sm" style="margin-bottom:.25rem;">ATS MATCH SCORE</div>
+        <div style="font-size:2.5rem; font-weight:900; color:var(--pink); line-height:1;">Grade {{ result.ats_grade }}</div>
+        <p class="txt-sm" style="margin-top:.3rem;">Against: <strong>{{ result.best_career }}</strong></p>
+      </div>
+    </div>
+
+    <!-- Learned Skills -->
+    <div class="card card-sm" style="margin-bottom:1rem;">
+      <div style="font-weight:700; color:#15803d; margin-bottom:.75rem;">
+        ✅ Skills You Have Learned ({{ result.learned_skills|length }})
+      </div>
+      <div class="chip-grid">
+        {% for s in result.learned_skills %}
+          <span class="chip chip-known">{{ s }}</span>
+        {% else %}
+          <p class="txt-sm">None matched yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Missing Skills -->
+    <div class="card card-sm" style="margin-bottom:1rem;">
+      <div style="font-weight:700; color:#b91c1c; margin-bottom:.75rem;">
+        ❌ Skills NOT Yet Learned ({{ result.not_learned_skills|length }})
+      </div>
+      <div class="chip-grid">
+        {% for s in result.not_learned_skills %}
+          <span class="chip chip-missing">{{ s }}</span>
+        {% else %}
+          <p class="txt-sm">You know all required skills! 🎉</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Extra Skills -->
+    {% if result.extra_skills %}
+    <div class="card card-sm" style="margin-bottom:1rem;">
+      <div style="font-weight:700; color:var(--blue); margin-bottom:.75rem;">
+        ➕ Extra / Bonus Skills ({{ result.extra_skills|length }})
+      </div>
+      <div class="chip-grid">
+        {% for s in result.extra_skills %}
+          <span class="chip chip-neutral">{{ s }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Model Comparison -->
+    {% if result.model_results %}
+    <div class="card card-sm" style="margin-bottom:1rem;">
+      <h3 style="margin-bottom:.75rem;">🤖 ML Model Comparison</h3>
+      <table class="tbl">
+        <thead><tr><th>Model</th><th>Metric</th><th>Score</th></tr></thead>
+        <tbody>
+        {% for name,(metric,score) in result.model_results.items() %}
+          <tr {% if loop.last %}class="best-row"{% endif %}>
+            <td>{{ name }}</td><td>{{ metric }}</td><td>{{ score }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <div style="text-align:right;">
+      <a href="{{ url_for('roadmap') }}" class="btn btn-primary">Next: Generate Roadmap →</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="display:flex; align-items:center; justify-content:center; min-height:300px;">
+    <div style="text-align:center; color:var(--txt3);">
+      <div style="font-size:3rem; margin-bottom:1rem;">📄</div>
+      <p>Select your skills and click <strong>Analyze</strong> to see your resume gap report.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+name,category,level,icon,description
+Python,Languages,Core,🐍,General-purpose programming & AI standard
+Java,Languages,Enterprise,☕,OOP enterprise software development
+JavaScript,Languages,Core,🌐,Web client & runtime scripting
+C++,Languages,Systems,⚡,High performance low-level computation
+SQL,Data & DB,Core,🗄️,Relational data querying & architecture
+HTML/CSS,Frontend,Core,🎨,Visual semantics & responsive layouts
+Machine Learning,AI / ML,Advanced,🤖,Statistical modeling & pattern detection
+Deep Learning,AI / ML,Expert,🧠,Neural networks & representation learning
+Data Analysis,AI / ML,Core,📈,"Pandas, statistics, exploratory analytics"
+React,Frontend,Advanced,⚛️,Component-based modern web interfaces
+Node.js,Backend,Advanced,🟢,Async server-side JavaScript runtime
+Django,Backend,Advanced,🎯,Full-stack Python web framework
+Flask,Backend,Core,🧪,Micro web framework & API service
+Git,DevOps,Core,🌿,Distributed version control & collaboration
+Docker,DevOps,Advanced,🐳,Containerization & reproducible environments
+Kubernetes,DevOps,Expert,☸️,Container orchestration & cluster scaling
+AWS,Cloud,Advanced,☁️,Amazon Web Services cloud architecture
+Azure,Cloud,Advanced,⛅,Microsoft cloud enterprise solutions
+Linux,Systems,Core,🐧,"Server OS, CLI & kernel foundations"
+Networking,Systems,Core,📡,"TCP/IP, HTTP, routing & protocols"
+Cybersecurity,Security,Expert,🛡️,"Threat defense, crypto & pentesting"
+UI/UX Design,Design,Core,📐,"Design thinking, user journey & UX wireframes"
+Figma,Design,Core,✨,Collaborative prototyping & vector design
+Communication,Soft Skills,Core,💬,Stakeholder clarity & presentation
+Leadership,Soft Skills,Advanced,👑,Team management & strategic vision
+Problem Solving,Soft Skills,Core,🧩,Algorithmic thinking & root-cause analysis
+Agile/Scrum,Soft Skills,Core,🔄,Iterative delivery sprints & backlog tracking

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Module 1 – Assessment{% endblock %}
+{% block content %}
+
+<div class="module-header">
+  <div class="module-num">1</div>
+  <div>
+    <h2 style="margin-bottom:.2rem;">📋 Skill Assessment</h2>
+    <p class="lead" style="margin:0; font-size:.95rem;">
+      Enter your scores across all academic and skill dimensions. Our ML model evaluates your overall performance and assigns a grade.
+    </p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Form -->
+  <div class="card">
+    <div class="section-heading">
+      <div class="section-icon icon-teal">✏️</div>
+      <h3>Enter Your Scores (0–100)</h3>
+    </div>
+    <form method="POST" id="assessForm">
+      {% set fields = [
+        ('math_score','Mathematics','Algebra, calculus, reasoning'),
+        ('science_score','Science / Physics','Conceptual understanding'),
+        ('english_score','English / Communication','Writing, comprehension'),
+        ('aptitude_score','Aptitude','Logical, verbal, quantitative'),
+        ('coding_score','Coding / Programming','Any language proficiency'),
+        ('problem_solving','Problem Solving','Analytical & algorithmic thinking'),
+        ('communication','Communication Skills','Speaking & presentation'),
+        ('creativity','Creativity & Innovation','Design thinking, ideation')
+      ] %}
+      {% for fname, label, hint in fields %}
+      <div class="form-group">
+        <label for="{{ fname }}">{{ label }}
+          <span id="{{ fname }}_val" style="float:right; font-weight:800; color:var(--teal);">
+            {{ result.scores[fname]|int if result else 50 }}
+          </span>
+        </label>
+        <input type="range" id="{{ fname }}" name="{{ fname }}" min="0" max="100" step="1"
+               value="{{ result.scores[fname]|int if result else 50 }}"
+               oninput="document.getElementById('{{ fname }}_val').textContent=this.value">
+        <p class="input-help">{{ hint }}</p>
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
+        Evaluate My Skills 📋
+      </button>
+    </form>
+  </div>
+
+  <!-- Results -->
+  {% if result %}
+  <div>
+    <div class="card" style="margin-bottom:1.25rem;">
+      <div class="section-heading">
+        <div class="section-icon icon-teal">🎓</div>
+        <h3>Assessment Results</h3>
+      </div>
+      <div style="display:flex; align-items:center; gap:1.5rem; margin-bottom:1.5rem; flex-wrap:wrap;">
+        <div class="score-ring">
+          <span>{{ result.performance }}</span>
+          <span style="font-size:.75rem; font-weight:600; margin-top:-.25rem;">/ 100</span>
+        </div>
+        <div>
+          <div style="font-size:.8rem; color:var(--txt3); font-weight:600; margin-bottom:.3rem;">OVERALL GRADE</div>
+          <div style="font-size:3rem; font-weight:900; color:var(--teal); line-height:1;">{{ result.grade }}</div>
+        </div>
+      </div>
+
+      <!-- Score Bars -->
+      {% for fname, label, _ in fields %}
+      {% set val = result.scores[fname] %}
+      <div style="margin-bottom:.875rem;">
+        <div style="display:flex; justify-content:space-between; font-size:.82rem; margin-bottom:.35rem;">
+          <span style="font-weight:600;">{{ label }}</span>
+          <span style="font-weight:700; color:var(--teal);">{{ val|int }}/100</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar {% if val>=75 %}bar-teal{% elif val>=55 %}bar-blue{% elif val>=40 %}bar-amber{% else %}bar-green{% endif %}"
+               style="width:{{ val }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Strengths & Weaknesses -->
+    <div class="grid-2" style="gap:1rem;">
+      <div class="info-box info-box-green">
+        <div style="font-weight:700; margin-bottom:.5rem;">💪 Strengths (≥75)</div>
+        {% if result.strengths %}
+          {% for s in result.strengths %}
+            <span class="pill pill-green" style="margin:.2rem;">{{ s|replace('_score','')|title }}</span>
+          {% endfor %}
+        {% else %}<p style="margin:0; font-size:.85rem;">Keep pushing — no 75+ scores yet!</p>{% endif %}
+      </div>
+      <div class="info-box info-box-amber">
+        <div style="font-weight:700; margin-bottom:.5rem;">⚠️ Needs Work (&lt;55)</div>
+        {% if result.weaknesses %}
+          {% for w in result.weaknesses %}
+            <span class="pill pill-amber" style="margin:.2rem;">{{ w|replace('_score','')|title }}</span>
+          {% endfor %}
+        {% else %}<p style="margin:0; font-size:.85rem;">No weak areas — great job!</p>{% endif %}
+      </div>
+    </div>
+
+    <!-- Model Comparison -->
+    {% if result.model_results %}
+    <div class="card card-sm" style="margin-top:1.25rem;">
+      <h3 style="margin-bottom:1rem;">🤖 ML Model Comparison</h3>
+      <table class="tbl">
+        <thead><tr><th>Model</th><th>Metric</th><th>Score</th></tr></thead>
+        <tbody>
+        {% for name, (metric, score) in result.model_results.items() %}
+          <tr {% if loop.last %}class="best-row"{% endif %}>
+            <td>{{ name }}</td><td>{{ metric }}</td><td>{{ score }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p class="txt-sm" style="margin-top:.5rem;">✅ Best model (highlighted) used for your prediction.</p>
+    </div>
+    {% endif %}
+
+    <div style="margin-top:1rem; text-align:right;">
+      <a href="{{ url_for('career_match') }}" class="btn btn-primary">Next: Career Match →</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="display:flex; align-items:center; justify-content:center; min-height:300px;">
+    <div style="text-align:center; color:var(--txt3);">
+      <div style="font-size:3rem; margin-bottom:1rem;">📋</div>
+      <p>Fill in your scores and click <strong>Evaluate</strong> to see results.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

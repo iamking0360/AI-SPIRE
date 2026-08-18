@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <div style="font-size:2.5rem; margin-bottom:.5rem;">🎓</div>
+      <h2>Welcome Back</h2>
+      <p class="txt-sm">Login to continue your career journey</p>
+    </div>
+    <form method="POST" autocomplete="on">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter your username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Login →</button>
+    </form>
+    <hr class="divider">
+    <p class="txt-sm" style="text-align:center;">
+      New to AIspire? <a href="{{ url_for('register') }}" class="auth-link">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
